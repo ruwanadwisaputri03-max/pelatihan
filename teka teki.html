@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TEKA-TEKI</title>
+  <style>
+    :root{--bg:#f3f6fb;--card:#ffffff;--accent:#2b6cb0;--success:#2f855a;--danger:#e53e3e}
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{margin:0;background:linear-gradient(180deg,var(--bg),#e9f0fb);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+    .container{width:100%;max-width:720px;background:var(--card);border-radius:12px;box-shadow:0 8px 30px rgba(41,66,100,0.08);padding:28px}
+    header{display:flex;align-items:center;gap:12px}
+    h1{margin:0;font-size:28px;color:var(--accent);letter-spacing:1px}
+    .puzzle{margin-top:18px;font-size:18px;color:#243243;line-height:1.5}
+    .form{margin-top:20px;display:flex;gap:12px;align-items:center}
+    input[type="text"]{flex:1;padding:12px 14px;border-radius:8px;border:1px solid #d7e2f5;font-size:16px}
+    button{padding:11px 16px;border-radius:8px;border:0;background:var(--accent);color:white;font-weight:600;cursor:pointer}
+    button:active{transform:translateY(1px)}
+    .feedback{margin-top:14px;padding:10px 12px;border-radius:8px;font-weight:600;display:inline-block}
+    .hidden{display:none}
+    footer{margin-top:18px;color:#546582;font-size:13px}
+    @media (max-width:420px){h1{font-size:20px}.puzzle{font-size:16px}}
+  </style>
+</head>
+<body>
+  <main class="container" role="main">
+    <header>
+      <h1>TEKA-TEKI</h1>
+    </header>
+
+    <section class="puzzle" aria-live="polite">
+      <p>
+        "Aku adalah seekor hewan. Jumlah kakiku ada empat buah. Aku memiliki ekor. Aku juga memiliki belalai. Siapakah aku?"
+      </p>
+    </section>
+
+    <section class="answer">
+      <form id="puzzleForm" class="form" onsubmit="return false;">
+        <label for="jawaban" class="sr-only">Jawaban</label>
+        <input id="jawaban" name="jawaban" type="text" placeholder="Ketik jawaban di sini..." autocomplete="off" aria-label="Jawaban teka-teki">
+        <button id="cekBtn" type="button">Cek</button>
+      </form>
+
+      <div id="feedback" class="feedback hidden" role="status" aria-live="assertive"></div>
+    </section>
+
+    <footer>
+      <small>Jawaban diterima: <strong>Gajah</strong> (case-insensitive).</small>
+    </footer>
+  </main>
+
+  <script>
+    (function(){
+      const input = document.getElementById('jawaban');
+      const btn = document.getElementById('cekBtn');
+      const feedback = document.getElementById('feedback');
+
+      function normalizeAnswer(text){
+        if(!text) return '';
+        // Hapus karakter non-alfabet dan whitespace di tepi, lalu lowercase
+        return text.replace(/[^a-zA-Z]/g, '').trim().toLowerCase();
+      }
+
+      function showFeedback(isCorrect){
+        if(isCorrect){
+          feedback.textContent = 'Jawaban Anda benar, hebat';
+          feedback.style.background = 'rgba(47,133,90,0.12)';
+          feedback.style.color = 'var(--success)';
+          feedback.style.border = '1px solid rgba(47,133,90,0.18)';
+          feedback.classList.remove('hidden');
+        } else {
+          feedback.textContent = 'Jawaban Anda salah, silahkan coba lagi.';
+          feedback.style.background = 'rgba(229,62,62,0.08)';
+          feedback.style.color = 'var(--danger)';
+          feedback.style.border = '1px solid rgba(229,62,62,0.12)';
+          feedback.classList.remove('hidden');
+        }
+      }
+
+      function checkAnswer(){
+        const val = normalizeAnswer(input.value);
+        const isCorrect = val === 'gajah';
+        showFeedback(isCorrect);
+      }
+
+      btn.addEventListener('click', checkAnswer);
+
+      // Allow Enter key to submit from the text field
+      input.addEventListener('keydown', function(e){
+        if(e.key === 'Enter'){
+          e.preventDefault();
+          checkAnswer();
+        }
+      });
+
+      // Accessibility: focus the input on load
+      window.addEventListener('load', () => input.focus());
+    })();
+  </script>
+</body>
+</html>
